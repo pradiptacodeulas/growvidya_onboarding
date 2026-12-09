@@ -47,6 +47,8 @@ const formatPaymentMethodLabel = (method) => {
 function OnboardingPaymentSuccessContent() {
   const searchParams = useSearchParams();
   const orderNoParam = searchParams.get('order_no') || searchParams.get('orderNo') || '';
+  const sigParam = searchParams.get('sig') || '';
+  const autoDownload = searchParams.get('download') === '1';
   const portalUrl = (process.env.NEXT_PUBLIC_PORTAL_URL || '').trim();
 
   const [sessionResult, setSessionResult] = useState(null);
@@ -107,6 +109,24 @@ function OnboardingPaymentSuccessContent() {
       isMounted = false;
     };
   }, [orderNoParam]);
+
+  // Support Choice 1 email CTA link (?order_no=...&sig=...&download=1) to auto-download official Tax Invoice PDF client-side
+  useEffect(() => {
+    if (!autoDownload || !orderNoParam) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!cancelled) {
+          await saasApi.downloadInvoicePdf(orderNoParam, sigParam);
+        }
+      } catch (err) {
+        console.warn('Auto-download invoice PDF failed:', err);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [autoDownload, orderNoParam, sigParam]);
 
   if (loading && !order) {
     return (
@@ -198,13 +218,14 @@ function OnboardingPaymentSuccessContent() {
                     type="button"
                     onClick={() =>
                       saasApi.openInvoicePdfInNewTab(
-                        order.order_no || sessionResult?.order_no || orderNoParam
+                        order.order_no || sessionResult?.order_no || orderNoParam,
+                        sigParam
                       )
                     }
                     className="btn btn-light fw-bold px-4 py-2 shadow-sm d-inline-flex align-items-center gap-2"
                   >
                     <Printer size={16} />
-                    <span>Print Invoice</span>
+                    <span>View / Print Tax Invoice PDF</span>
                   </button>
                 )}
               </div>

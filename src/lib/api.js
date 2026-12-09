@@ -56,14 +56,35 @@ export const saasApi = {
     return res.data;
   },
 
-  getInvoicePdfUrl: (orderNo) => {
-    return `${getApiBaseUrl()}/saas/orders/${encodeURIComponent(orderNo)}/invoice-pdf`;
+  getInvoicePdfData: async (orderNo, sig = '') => {
+    const params = { format: 'json' };
+    if (sig) params.sig = sig;
+    const res = await apiClient.get(`/saas/orders/${encodeURIComponent(orderNo)}/invoice-pdf`, {
+      params,
+    });
+    return res.data?.data || res.data;
   },
 
-  openInvoicePdfInNewTab: (orderNo) => {
+  openInvoicePdfInNewTab: async (orderNo, sig = '') => {
     if (typeof window === 'undefined' || !orderNo) return;
-    const url = `${getApiBaseUrl()}/saas/orders/${encodeURIComponent(orderNo)}/invoice-pdf`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const { openPdfLoadingTab, openSubscriptionTaxInvoiceInTab } = await import(
+      '@/pdf/subscriptionTaxInvoicePdf'
+    );
+    const viewerTab = openPdfLoadingTab(`Tax Invoice - ${orderNo}`);
+    try {
+      const payload = await saasApi.getInvoicePdfData(orderNo, sig);
+      await openSubscriptionTaxInvoiceInTab(payload, viewerTab);
+    } catch (err) {
+      if (viewerTab && !viewerTab.closed) viewerTab.close();
+      throw err;
+    }
+  },
+
+  downloadInvoicePdf: async (orderNo, sig = '') => {
+    if (typeof window === 'undefined' || !orderNo) return;
+    const { downloadSubscriptionTaxInvoice } = await import('@/pdf/subscriptionTaxInvoicePdf');
+    const payload = await saasApi.getInvoicePdfData(orderNo, sig);
+    await downloadSubscriptionTaxInvoice(payload);
   },
 
   getPlans: async () => {

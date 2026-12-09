@@ -23,6 +23,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import saasApi, { getServerBaseUrl } from '../lib/api';
+import '../app/globals.css';
 
 
 const SERVER_BASE = getServerBaseUrl();
@@ -579,7 +580,7 @@ export default function StepPlan({
       if (setIsTrialMode) setIsTrialMode(Boolean(hasTrialOption));
       setCouponError('Coupon removed because cart items no longer meet coupon requirements.');
       if (codeToRelease) {
-        saasApi.removeCoupon({ code: codeToRelease }).catch(() => {});
+        saasApi.removeCoupon({ code: codeToRelease }).catch(() => { });
       }
     }
   }, [appliedCoupon, discountAmount, hasTrialOption, setAppliedCoupon, setIsTrialMode]);
@@ -610,8 +611,8 @@ export default function StepPlan({
           scope === 'all'
             ? addonsTotal
             : scope === 'software_and_storage'
-            ? storagePrice
-            : 0;
+              ? storagePrice
+              : 0;
         const minOrder = parseFloat(
           couponData.min_order_amount ?? couponData.minOrderAmount ?? 0
         );
@@ -681,12 +682,13 @@ export default function StepPlan({
                 <span className="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 fs-12 fw-bold text-uppercase">
                   Selected Package • {cycleMeta.label}
                 </span>
+
                 <Link
                   href="/"
-                  className="btn btn-outline-primary btn-sm rounded-pill px-3 py-0 fs-12 fw-semibold"
-                >
+                  className="btn btn-secondary btn-sm px-3 py-1 fs-12 fw-semibold shadow-sm change-plan-btn">
                   Change Plan
                 </Link>
+
               </div>
               <h3 className="fw-bold text-dark mb-1">{selectedPlan.plan_name}</h3>
               {selectedPlan.description && String(selectedPlan.description).trim() && (
@@ -848,197 +850,196 @@ export default function StepPlan({
         {/* ============================================================ */}
         {/* CONTAINER 2: ADD-ONS & HARDWARE CUSTOMIZATION CONTAINER      */}
         {/* ============================================================ */}
-        <div className="card border-0 shadow-sm rounded-4 p-4 p-md-5">
-          <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom gap-2">
-            <div>
-              <span className="badge bg-secondary-subtle text-dark border rounded-pill px-3 py-1 fs-12 fw-bold text-uppercase mb-2">
-                Package Customization
-              </span>
-              <h4 className="fw-bold text-dark mb-1">Optional Add-ons &amp; Hardware</h4>
-              <p className="text-muted fs-14 mb-0">
-                Expand beyond your {includedStorageGb} GB base cloud storage, add biometric hardware &amp; smart RFID cards, or preload SMS &amp; Push notification credits.
-              </p>
+        {storagePlans.length > 0 || attendanceMachines.length > 0 || rfidCards.length > 0 || notificationRecords.length > 0 ? (
+          <div className="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+            <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom gap-2">
+              <div>
+                <span className="badge bg-secondary-subtle text-dark border rounded-pill px-3 py-1 fs-12 fw-bold text-uppercase mb-2">
+                  Package Customization
+                </span>
+                <h4 className="fw-bold text-dark mb-1">Optional Add-ons &amp; Hardware</h4>
+              </div>
+              {addonsTotal > 0 && (
+                <span className="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 fs-13 fw-semibold">
+                  +₹{addonsTotal.toLocaleString('en-IN')} Add-ons Selected
+                </span>
+              )}
             </div>
-            {addonsTotal > 0 && (
-              <span className="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2 fs-13 fw-semibold">
-                +₹{addonsTotal.toLocaleString('en-IN')} Add-ons Selected
-              </span>
-            )}
-          </div>
 
-          {/* 1. CLOUD STORAGE TIERS */}
-          <div className="border rounded-3 p-3 p-md-4 mb-4 bg-light-subtle">
-            <div
-              className="d-flex align-items-center justify-content-between"
-              style={{ cursor: 'pointer' }}
-              onClick={() => toggleSection('storage')}
-            >
-              <div className="d-flex align-items-center gap-3">
+            {/* 1. CLOUD STORAGE TIERS */}
+            {storagePlans.length != 0 && (
+              <div className="border rounded-3 p-3 p-md-4 mb-4 bg-light-subtle">
                 <div
-                  className="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
-                  style={{ width: '40px', height: '40px' }}
+                  className="d-flex align-items-center justify-content-between"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => toggleSection('storage')}
                 >
-                  <HardDrive size={20} />
-                </div>
-                <div>
-                  <h5 className="fw-bold text-dark mb-0 fs-16">Dedicated Cloud Storage Upgrades</h5>
-                  <p className="text-muted fs-13 mb-0">
-                    Stacks directly onto your {includedStorageGb} GB base cloud storage ({storageCycleMeta.label || effectiveStorageCycle} cycle)
-                  </p>
-                </div>
-              </div>
-              <div className="d-flex align-items-center gap-2">
-                {selectedStorage && (
-                  <span className="badge bg-primary text-white rounded-pill px-3 py-1 fs-12 fw-semibold">
-                    {selectedStorage.plan_name} (+₹{storagePrice.toLocaleString('en-IN')})
-                  </span>
-                )}
-                {collapsedSections.storage ? (
-                  <ChevronDown size={20} className="text-muted" />
-                ) : (
-                  <ChevronUp size={20} className="text-muted" />
-                )}
-              </div>
-            </div>
-
-            {!collapsedSections.storage && (
-              <div className="mt-4 pt-3 border-top">
-                {catalogLoading ? (
-                  <div className="text-center py-3 text-muted fs-14">Loading cloud storage tiers...</div>
-                ) : storagePlans.length === 0 ? (
-                  <div className="text-center py-3 text-muted fs-14">
-                    No additional storage tiers available at this time.
+                  <div className="d-flex align-items-center gap-3">
+                    <div
+                      className="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center"
+                      style={{ width: '40px', height: '40px' }}
+                    >
+                      <HardDrive size={20} />
+                    </div>
+                    <div>
+                      <h5 className="fw-bold text-dark mb-0 fs-16">Dedicated Cloud Storage Upgrades</h5>
+                      <p className="text-muted fs-13 mb-0">
+                        Stacks directly onto your {includedStorageGb} GB base cloud storage ({storageCycleMeta.label || effectiveStorageCycle} cycle)
+                      </p>
+                    </div>
                   </div>
-                ) : (
-                  <>
-                    {isPureTrialPlan && availableCycles.length > 1 && (
-                      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
-                        <span className="fs-12 fw-semibold text-muted">
-                          Select Cloud Storage Billing Cycle:
-                        </span>
-                        <div className="d-inline-flex flex-wrap gap-1 bg-white p-1 rounded-pill border">
-                          {availableCycles.map((cyc) => {
-                            const isActive = cyc.cycle === effectiveStorageCycle;
+                  <div className="d-flex align-items-center gap-2">
+                    {selectedStorage && (
+                      <span className="badge bg-primary text-white rounded-pill px-3 py-1 fs-12 fw-semibold">
+                        {selectedStorage.plan_name} (+₹{storagePrice.toLocaleString('en-IN')})
+                      </span>
+                    )}
+                    {collapsedSections.storage ? (
+                      <ChevronDown size={20} className="text-muted" />
+                    ) : (
+                      <ChevronUp size={20} className="text-muted" />
+                    )}
+                  </div>
+                </div>
+
+                {!collapsedSections.storage && (
+                  <div className="mt-4 pt-3 border-top">
+                    {catalogLoading ? (
+                      <div className="text-center py-3 text-muted fs-14">Loading cloud storage tiers...</div>
+                    ) : storagePlans.length === 0 ? (
+                      <div className="text-center py-3 text-muted fs-14">
+                        No additional storage tiers available at this time.
+                      </div>
+                    ) : (
+                      <>
+                        {isPureTrialPlan && availableCycles.length > 1 && (
+                          <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+                            <span className="fs-12 fw-semibold text-muted">
+                              Select Cloud Storage Billing Cycle:
+                            </span>
+                            <div className="d-inline-flex flex-wrap gap-1 bg-white p-1 rounded-pill border">
+                              {availableCycles.map((cyc) => {
+                                const isActive = cyc.cycle === effectiveStorageCycle;
+                                return (
+                                  <button
+                                    key={cyc.cycle}
+                                    type="button"
+                                    onClick={() => setBillingCycle && setBillingCycle(cyc.cycle)}
+                                    className={`btn btn-sm rounded-pill px-3 py-1 fs-12 fw-semibold ${isActive ? 'btn-primary text-white' : 'btn-white text-secondary'
+                                      }`}
+                                  >
+                                    {cyc.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                        <div className="row g-3">
+                          {storagePlans.map((st) => {
+                            const isSelected = Number(selectedStorageId) === Number(st.id);
+                            const price = Number(st?.cycle_prices?.[effectiveStorageCycle] ?? 0);
+
                             return (
-                              <button
-                                key={cyc.cycle}
-                                type="button"
-                                onClick={() => setBillingCycle && setBillingCycle(cyc.cycle)}
-                                className={`btn btn-sm rounded-pill px-3 py-1 fs-12 fw-semibold ${
-                                  isActive ? 'btn-primary text-white' : 'btn-white text-secondary'
-                                }`}
-                              >
-                                {cyc.label}
-                              </button>
+                              <div key={st.id} className="col-12 col-sm-6 col-xl-3">
+                                <div
+                                  className={`p-3 rounded-3 border h-100 transition-all ${isSelected
+                                    ? 'bg-primary-subtle border-primary shadow-sm'
+                                    : 'bg-white hover-shadow border-light-subtle'
+                                    }`}
+                                  style={{ cursor: 'pointer', transition: 'all 0.15s ease-in-out' }}
+                                  onClick={() => handleSelectStorage(st.id)}
+                                >
+                                  <div className="d-flex align-items-center justify-content-between mb-2">
+                                    <span className="fw-bold fs-15 text-dark">{st.plan_name}</span>
+                                    <div
+                                      className={`rounded-circle d-flex align-items-center justify-content-center border ${isSelected
+                                        ? 'bg-primary text-white border-primary'
+                                        : 'bg-light border-secondary-subtle'
+                                        }`}
+                                      style={{ width: '20px', height: '20px' }}
+                                    >
+                                      {isSelected && <Check size={12} strokeWidth={3} />}
+                                    </div>
+                                  </div>
+                                  <div className="fs-13 text-muted mb-2">
+                                    Capacity:{' '}
+                                    <strong>
+                                      +{st.storage_capacity} {st.unit_code || st.unit_name || ''}
+                                    </strong>
+                                  </div>
+                                  <div className="fs-16 fw-bold text-primary">
+                                    ₹{price.toLocaleString('en-IN')}
+                                    <span className="fs-12 text-muted fw-normal">
+                                      {' '}
+                                      / {storageCycleMeta.shortLabel || storageCycleMeta.label || effectiveStorageCycle}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
                             );
                           })}
                         </div>
-                      </div>
-                    )}
-                    <div className="row g-3">
-                      {storagePlans.map((st) => {
-                        const isSelected = Number(selectedStorageId) === Number(st.id);
-                        const price = Number(st?.cycle_prices?.[effectiveStorageCycle] ?? 0);
 
-                        return (
-                          <div key={st.id} className="col-12 col-sm-6 col-xl-3">
-                            <div
-                              className={`p-3 rounded-3 border h-100 transition-all ${isSelected
-                                ? 'bg-primary-subtle border-primary shadow-sm'
-                                : 'bg-white hover-shadow border-light-subtle'
-                                }`}
-                              style={{ cursor: 'pointer', transition: 'all 0.15s ease-in-out' }}
-                              onClick={() => handleSelectStorage(st.id)}
+                        {selectedStorageId && (
+                          <div className="d-flex justify-content-end mt-3">
+                            <button
+                              type="button"
+                              className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
+                              onClick={handleClearStorage}
                             >
-                              <div className="d-flex align-items-center justify-content-between mb-2">
-                                <span className="fw-bold fs-15 text-dark">{st.plan_name}</span>
-                                <div
-                                  className={`rounded-circle d-flex align-items-center justify-content-center border ${isSelected
-                                    ? 'bg-primary text-white border-primary'
-                                    : 'bg-light border-secondary-subtle'
-                                    }`}
-                                  style={{ width: '20px', height: '20px' }}
-                                >
-                                  {isSelected && <Check size={12} strokeWidth={3} />}
-                                </div>
-                              </div>
-                              <div className="fs-13 text-muted mb-2">
-                                Capacity:{' '}
-                                <strong>
-                                  +{st.storage_capacity} {st.unit_code || st.unit_name || ''}
-                                </strong>
-                              </div>
-                              <div className="fs-16 fw-bold text-primary">
-                                ₹{price.toLocaleString('en-IN')}
-                                <span className="fs-12 text-muted fw-normal">
-                                  {' '}
-                                  / {storageCycleMeta.shortLabel || storageCycleMeta.label || effectiveStorageCycle}
-                                </span>
-                              </div>
-                            </div>
+                              <Trash2 size={14} />
+                              <span>Remove Storage Add-on</span>
+                            </button>
                           </div>
-                        );
-                      })}
-                    </div>
-
-                    {selectedStorageId && (
-                      <div className="d-flex justify-content-end mt-3">
-                        <button
-                          type="button"
-                          className="btn btn-outline-secondary btn-sm d-flex align-items-center gap-2"
-                          onClick={handleClearStorage}
-                        >
-                          <Trash2 size={14} />
-                          <span>Remove Storage Add-on</span>
-                        </button>
-                      </div>
+                        )}
+                      </>
                     )}
-                  </>
+                  </div>
                 )}
               </div>
             )}
-          </div>
 
-          {/* 2. BIOMETRIC ATTENDANCE TERMINALS */}
-          {attendanceMachines.length != 0 && (
-            <div className="border rounded-3 p-3 p-md-4 mb-4 bg-light-subtle">
-              <div
-                className="d-flex align-items-center justify-content-between"
-                style={{ cursor: 'pointer' }}
-                onClick={() => toggleSection('machines')}
-              >
-                <div className="d-flex align-items-center gap-3">
-                  <div
-                    className="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center"
-                    style={{ width: '40px', height: '40px' }}
-                  >
-                    <Cpu size={20} />
+            {/* 2. BIOMETRIC ATTENDANCE TERMINALS */}
+            {attendanceMachines.length != 0 && (
+              <div className="border rounded-3 p-3 p-md-4 mb-4 bg-light-subtle">
+                <div
+                  className="d-flex align-items-center justify-content-between"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => toggleSection('machines')}
+                >
+                  <div className="d-flex align-items-center gap-3">
+                    <div
+                      className="rounded-3 bg-success-subtle text-success d-flex align-items-center justify-content-center"
+                      style={{ width: '40px', height: '40px' }}
+                    >
+                      <Cpu size={20} />
+                    </div>
+                    <div>
+                      <h5 className="fw-bold text-dark mb-0 fs-16">Biometric Attendance Terminals</h5>
+                      <p className="text-muted fs-13 mb-0">
+                        Fingerprint, Facial Recognition, and RFID integrated attendance hardware (one-time purchase)
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h5 className="fw-bold text-dark mb-0 fs-16">Biometric Attendance Terminals</h5>
-                    <p className="text-muted fs-13 mb-0">
-                      Fingerprint, Facial Recognition, and RFID integrated attendance hardware (one-time purchase)
-                    </p>
+                  <div className="d-flex align-items-center gap-2">
+                    {machinesTotal > 0 && (
+                      <span className="badge bg-success text-white rounded-pill px-3 py-1 fs-12 fw-semibold">
+                        +₹{machinesTotal.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                    {collapsedSections.machines ? (
+                      <ChevronDown size={20} className="text-muted" />
+                    ) : (
+                      <ChevronUp size={20} className="text-muted" />
+                    )}
                   </div>
                 </div>
-                <div className="d-flex align-items-center gap-2">
-                  {machinesTotal > 0 && (
-                    <span className="badge bg-success text-white rounded-pill px-3 py-1 fs-12 fw-semibold">
-                      +₹{machinesTotal.toLocaleString('en-IN')}
-                    </span>
-                  )}
-                  {collapsedSections.machines ? (
-                    <ChevronDown size={20} className="text-muted" />
-                  ) : (
-                    <ChevronUp size={20} className="text-muted" />
-                  )}
-                </div>
-              </div>
 
-              {!collapsedSections.machines && (
-                <div className="mt-4 pt-3 border-top">
-                  <div className="row g-3">
-                    {attendanceMachines.map((m) => {
+                {!collapsedSections.machines && (
+                  <div className="mt-4 pt-3 border-top">
+                    <div className="row g-3">
+                      {attendanceMachines.map((m) => {
                         const qty = selectedMachines[m.id] || 0;
                         const isAdded = qty > 0;
                         const imgUrl = resolveImageUrl(m.machine_image);
@@ -1141,52 +1142,51 @@ export default function StepPlan({
                         );
                       })}
                     </div>
-                </div>
-              )}
-            </div>
-          )}
-
-
-          {/* 3. RFID SMART IDENTITY CARDS */}
-          {rfidCards.length != 0 && (
-            <div className="border rounded-3 p-3 p-md-4 mb-4 bg-light-subtle">
-              <div
-                className="d-flex align-items-center justify-content-between"
-                style={{ cursor: 'pointer' }}
-                onClick={() => toggleSection('cards')}
-              >
-                <div className="d-flex align-items-center gap-3">
-                  <div
-                    className="rounded-3 bg-warning-subtle text-warning d-flex align-items-center justify-content-center"
-                    style={{ width: '40px', height: '40px' }}
-                  >
-                    <IdCard size={20} />
                   </div>
-                  <div>
-                    <h5 className="fw-bold text-dark mb-0 fs-16">Smart RFID Student &amp; Staff Identity Cards</h5>
-                    <p className="text-muted fs-13 mb-0">
-                      Pre-encoded NFC/RFID cards compatible with biometric access gates
-                    </p>
-                  </div>
-                </div>
-                <div className="d-flex align-items-center gap-2">
-                  {cardsTotal > 0 && (
-                    <span className="badge bg-warning text-dark rounded-pill px-3 py-1 fs-12 fw-semibold">
-                      +₹{cardsTotal.toLocaleString('en-IN')}
-                    </span>
-                  )}
-                  {collapsedSections.cards ? (
-                    <ChevronDown size={20} className="text-muted" />
-                  ) : (
-                    <ChevronUp size={20} className="text-muted" />
-                  )}
-                </div>
+                )}
               </div>
+            )}
 
-              {!collapsedSections.cards && (
-                <div className="mt-4 pt-3 border-top">
-                  <div className="row g-3">
-                    {rfidCards.map((c) => {
+            {/* 3. RFID SMART IDENTITY CARDS */}
+            {rfidCards.length != 0 && (
+              <div className="border rounded-3 p-3 p-md-4 mb-4 bg-light-subtle">
+                <div
+                  className="d-flex align-items-center justify-content-between"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => toggleSection('cards')}
+                >
+                  <div className="d-flex align-items-center gap-3">
+                    <div
+                      className="rounded-3 bg-warning-subtle text-warning d-flex align-items-center justify-content-center"
+                      style={{ width: '40px', height: '40px' }}
+                    >
+                      <IdCard size={20} />
+                    </div>
+                    <div>
+                      <h5 className="fw-bold text-dark mb-0 fs-16">Smart RFID Student &amp; Staff Identity Cards</h5>
+                      <p className="text-muted fs-13 mb-0">
+                        Pre-encoded NFC/RFID cards compatible with biometric access gates
+                      </p>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center gap-2">
+                    {cardsTotal > 0 && (
+                      <span className="badge bg-warning text-dark rounded-pill px-3 py-1 fs-12 fw-semibold">
+                        +₹{cardsTotal.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                    {collapsedSections.cards ? (
+                      <ChevronDown size={20} className="text-muted" />
+                    ) : (
+                      <ChevronUp size={20} className="text-muted" />
+                    )}
+                  </div>
+                </div>
+
+                {!collapsedSections.cards && (
+                  <div className="mt-4 pt-3 border-top">
+                    <div className="row g-3">
+                      {rfidCards.map((c) => {
                         const minQty = Math.max(1, parseInt(c.min_order_qty, 10) || 1);
                         const qty = selectedCards[c.id] || 0;
                         const isAdded = qty > 0;
@@ -1285,138 +1285,142 @@ export default function StepPlan({
                         );
                       })}
                     </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* 4. PREPAID SMS & PUSH NOTIFICATION CREDITS */}
-          {notificationRecords.length != 0 && (
-            <div className="border rounded-3 p-3 p-md-4 bg-light-subtle">
-              <div
-                className="d-flex align-items-center justify-content-between"
-                style={{ cursor: 'pointer' }}
-                onClick={() => toggleSection('notifications')}
-              >
-                <div className="d-flex align-items-center gap-3">
-                  <div
-                    className="rounded-3 bg-info-subtle text-info d-flex align-items-center justify-content-center"
-                    style={{ width: '40px', height: '40px' }}
-                  >
-                    <BellRing size={20} />
                   </div>
-                  <div>
-                    <h5 className="fw-bold text-dark mb-0 fs-16">Prepaid SMS &amp; Push Notification Credits</h5>
-                    <p className="text-muted fs-13 mb-0">
-                      Metered communication credits added directly to your school wallet (credits never expire)
-                    </p>
-                  </div>
-                </div>
-                <div className="d-flex align-items-center gap-2">
-                  {notificationsTotal > 0 && (
-                    <span className="badge bg-info text-dark rounded-pill px-3 py-1 fs-12 fw-semibold">
-                      +₹{notificationsTotal.toLocaleString('en-IN')}
-                    </span>
-                  )}
-                  {collapsedSections.notifications ? (
-                    <ChevronDown size={20} className="text-muted" />
-                  ) : (
-                    <ChevronUp size={20} className="text-muted" />
-                  )}
-                </div>
+                )}
               </div>
+            )}
 
-              {!collapsedSections.notifications && (
-                <div className="mt-4 pt-3 border-top">
-                  <div className="row g-3">
-                    {notificationRecords.map((n) => {
-                      const minQty = Math.max(1, parseInt(n.min_qty, 10) || 1);
-                      const cfg = selectedNotifications[n.id] || { selected: false, quantity: minQty };
-                      const isSelected = Boolean(cfg.selected);
-                      const qty = isSelected ? Math.max(minQty, parseInt(cfg.quantity, 10) || minQty) : minQty;
-                      const cost = parseFloat(n.cost || n.unit_price || 0);
-                      const sub = Math.round(cost * qty * 100) / 100;
+            {/* 4. PREPAID SMS & PUSH NOTIFICATION CREDITS */}
+            {notificationRecords.length != 0 && (
+              <div className="border rounded-3 p-3 p-md-4 bg-light-subtle">
+                <div
+                  className="d-flex align-items-center justify-content-between"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => toggleSection('notifications')}
+                >
+                  <div className="d-flex align-items-center gap-3">
+                    <div
+                      className="rounded-3 bg-info-subtle text-info d-flex align-items-center justify-content-center"
+                      style={{ width: '40px', height: '40px' }}
+                    >
+                      <BellRing size={20} />
+                    </div>
+                    <div>
+                      <h5 className="fw-bold text-dark mb-0 fs-16">Prepaid SMS &amp; Push Notification Credits</h5>
+                      <p className="text-muted fs-13 mb-0">
+                        Metered communication credits added directly to your school wallet (credits never expire)
+                      </p>
+                    </div>
+                  </div>
+                  <div className="d-flex align-items-center gap-2">
+                    {notificationsTotal > 0 && (
+                      <span className="badge bg-info text-dark rounded-pill px-3 py-1 fs-12 fw-semibold">
+                        +₹{notificationsTotal.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                    {collapsedSections.notifications ? (
+                      <ChevronDown size={20} className="text-muted" />
+                    ) : (
+                      <ChevronUp size={20} className="text-muted" />
+                    )}
+                  </div>
+                </div>
 
-                      return (
-                        <div key={n.id} className="col-12 col-md-6">
-                          <div
-                            className={`p-3 rounded-3 border h-100 ${isSelected ? 'bg-white border-info shadow-sm' : 'bg-white border-light-subtle'
-                              }`}
-                          >
-                            <div className="d-flex align-items-center justify-content-between mb-1">
-                              <span className="fw-bold fs-15 text-dark text-capitalize">
-                                {n.pack_name || n.name}
-                              </span>
-                              <div className="form-check form-switch mb-0">
-                                <input
-                                  className="form-check-input"
-                                  style={{ cursor: 'pointer' }}
-                                  type="checkbox"
-                                  role="switch"
-                                  id={`notif-switch-${n.id}`}
-                                  checked={isSelected}
-                                  onChange={() => handleToggleNotification(n)}
-                                />
-                              </div>
-                            </div>
-                            <div className="text-muted fs-11 mb-2">
-                              Min. {minQty.toLocaleString('en-IN')} credits
-                            </div>
-                            {n.message && (
-                              <p className="text-muted fs-12 mb-2">
-                                {n.message}
-                              </p>
-                            )}
-                            <div className="d-flex align-items-baseline gap-2 mb-3">
-                              <span className="fs-16 fw-bold text-info">₹{cost.toFixed(2)}</span>
-                              <span className="text-muted fs-12">/ credit</span>
-                            </div>
+                {!collapsedSections.notifications && (
+                  <div className="mt-4 pt-3 border-top">
+                    <div className="row g-3">
+                      {notificationRecords.map((n) => {
+                        const minQty = Math.max(1, parseInt(n.min_qty, 10) || 1);
+                        const cfg = selectedNotifications[n.id] || { selected: false, quantity: minQty };
+                        const isSelected = Boolean(cfg.selected);
+                        const qty = isSelected ? Math.max(minQty, parseInt(cfg.quantity, 10) || minQty) : minQty;
+                        const cost = parseFloat(n.cost || n.unit_price || 0);
+                        const sub = Math.round(cost * qty * 100) / 100;
 
-                            {isSelected && (
-                              <div className="pt-2 border-top d-flex align-items-center justify-content-between gap-2">
-                                <span className="fs-13 fw-semibold text-dark">
-                                  Subtotal: ₹{sub.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                        return (
+                          <div key={n.id} className="col-12 col-md-6">
+                            <div
+                              className={`p-3 rounded-3 border h-100 ${isSelected ? 'bg-white border-info shadow-sm' : 'bg-white border-light-subtle'
+                                }`}
+                            >
+                              <div className="d-flex align-items-center justify-content-between mb-1">
+                                <span className="fw-bold fs-15 text-dark text-capitalize">
+                                  {n.pack_name || n.name}
                                 </span>
-                                <div className="d-flex align-items-center gap-1">
-                                  <button
-                                    type="button"
-                                    className="btn btn-sm btn-outline-secondary p-1 rounded-circle d-flex align-items-center justify-content-center"
-                                    style={{ width: '28px', height: '28px' }}
-                                    onClick={() => handleDecreaseNotificationQty(n)}
-                                  >
-                                    <Minus size={14} />
-                                  </button>
+                                <div className="form-check form-switch mb-0">
                                   <input
-                                    type="number"
-                                    min={minQty}
-                                    step={minQty}
-                                    className="form-control form-control-sm text-center fw-bold px-1"
-                                    style={{ width: '76px', height: '30px' }}
-                                    value={qty}
-                                    onChange={(e) => handleSetNotificationQty(n, e.target.value)}
+                                    className="form-check-input"
+                                    style={{ cursor: 'pointer' }}
+                                    type="checkbox"
+                                    role="switch"
+                                    id={`notif-switch-${n.id}`}
+                                    checked={isSelected}
+                                    onChange={() => handleToggleNotification(n)}
                                   />
-                                  <button
-                                    type="button"
-                                    className="btn btn-sm btn-outline-secondary p-1 rounded-circle d-flex align-items-center justify-content-center"
-                                    style={{ width: '28px', height: '28px' }}
-                                    onClick={() => handleIncreaseNotificationQty(n)}
-                                  >
-                                    <Plus size={14} />
-                                  </button>
                                 </div>
                               </div>
-                            )}
+                              <div className="text-muted fs-11 mb-2">
+                                Min. {minQty.toLocaleString('en-IN')} credits
+                              </div>
+                              {n.message && (
+                                <p className="text-muted fs-12 mb-2">
+                                  {n.message}
+                                </p>
+                              )}
+                              <div className="d-flex align-items-baseline gap-2 mb-3">
+                                <span className="fs-16 fw-bold text-info">₹{cost.toFixed(2)}</span>
+                                <span className="text-muted fs-12">/ credit</span>
+                              </div>
+
+                              {isSelected && (
+                                <div className="pt-2 border-top d-flex align-items-center justify-content-between gap-2">
+                                  <span className="fs-13 fw-semibold text-dark">
+                                    Subtotal: ₹{sub.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                                  </span>
+                                  <div className="d-flex align-items-center gap-1">
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-outline-secondary p-1 rounded-circle d-flex align-items-center justify-content-center"
+                                      style={{ width: '28px', height: '28px' }}
+                                      onClick={() => handleDecreaseNotificationQty(n)}
+                                    >
+                                      <Minus size={14} />
+                                    </button>
+                                    <input
+                                      type="number"
+                                      min={minQty}
+                                      step={minQty}
+                                      className="form-control form-control-sm text-center fw-bold px-1"
+                                      style={{ width: '76px', height: '30px' }}
+                                      value={qty}
+                                      onChange={(e) => handleSetNotificationQty(n, e.target.value)}
+                                    />
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-outline-secondary p-1 rounded-circle d-flex align-items-center justify-content-center"
+                                      style={{ width: '28px', height: '28px' }}
+                                      onClick={() => handleIncreaseNotificationQty(n)}
+                                    >
+                                      <Plus size={14} />
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+                )}
+              </div>
+            )}
+
+          </div>
+
+        ) : null}
       </div>
+
       {/* END LEFT COLUMN */}
 
       {/* ============================================================ */}
