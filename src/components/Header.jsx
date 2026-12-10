@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 
 export default function Header() {
   const rawPortalUrl = process.env.NEXT_PUBLIC_PORTAL_URL;
@@ -19,7 +18,7 @@ export default function Header() {
     <header className="navbar navbar-light bg-white border-bottom shadow-sm py-3 px-3 px-md-5 sticky-top no-print">
       <div className="container-fluid px-0 d-flex justify-content-between align-items-center">
         <div className="d-flex align-items-center gap-3">
-          <Link href="/" className="text-decoration-none d-inline-flex align-items-center">
+          <a href="https://growvidya.in/" className="text-decoration-none d-inline-flex align-items-center">
             <Image
               src="/logo_dark.png"
               alt="Growvidya Logo"
@@ -28,7 +27,7 @@ export default function Header() {
               style={{ objectFit: 'contain', width: 'auto', height: '42px' }}
               priority
             />
-          </Link>
+          </a>
         </div>
 
         <div className="d-flex align-items-center gap-2 gap-md-3">
