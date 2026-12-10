@@ -145,6 +145,204 @@ body {
   color: #ffffff;
 }
 
+/* Pricing Catalog 5-card grid & card design */
+.pricing-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: 16px;
+  align-items: stretch;
+}
+
+@media (min-width: 640px) {
+  .pricing-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .pricing-cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1240px) {
+  .pricing-cards-grid {
+    grid-template-columns: repeat(var(--pricing-cols, 5), minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+.pricing-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid #eceef4;
+  border-radius: 16px;
+  padding: 28px 20px 26px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pricing-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+}
+
+.pricing-card--popular {
+  border: 1.5px solid #6366f1;
+  box-shadow: 0 8px 28px rgba(99, 102, 241, 0.12);
+}
+
+.pricing-card--popular:hover {
+  box-shadow: 0 14px 32px rgba(99, 102, 241, 0.18);
+}
+
+.pricing-popular-badge {
+  position: absolute;
+  top: -15px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #0d2240;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  box-shadow: 0 4px 12px rgba(13, 34, 64, 0.2);
+  white-space: nowrap;
+}
+
+.pricing-card-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.pricing-card-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #64748b;
+  text-align: center;
+  min-height: 40px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pricing-card-price-slot {
+  min-height: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.pricing-card-currency {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-right: 2px;
+}
+
+.pricing-card-amount {
+  font-size: 25px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.pricing-card-cycle {
+  font-size: 13px;
+  font-weight: 500;
+  color: #64748b;
+  margin-left: 4px;
+}
+
+.pricing-enterprise-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.75px solid #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f172a;
+}
+
+.pricing-cta-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #3b76f6;
+  border: 1px solid #3b76f6;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pricing-cta-btn:hover,
+.pricing-cta-btn:focus-visible {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(59, 118, 246, 0.28);
+}
+
+.pricing-card-divider {
+  border: 0;
+  border-top: 1px solid #eef0f4;
+  margin: 22px 0 18px;
+  opacity: 1;
+}
+
+.pricing-feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pricing-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #334155;
+}
+
+.pricing-check-icon {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  border-radius: 50%;
+  background-color: #16a34a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+
 /* Precision font-size utility classes used across onboarding & receipts */
 .fs-10 { font-size: 10px !important; }
 .fs-11 { font-size: 11px !important; }

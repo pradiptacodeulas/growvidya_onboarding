@@ -674,18 +674,22 @@ export default function StepPlan({
           <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom gap-3">
             <div>
               <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-                <span className="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1 fs-12 fw-bold text-uppercase">
-                  Selected Package • {cycleMeta.label}
-                </span>
 
-                <Link
-                  href="/"
-                  className="btn btn-secondary btn-sm px-3 py-1 fs-12 fw-semibold shadow-sm change-plan-btn">
+                <Link href="/" className="btn btn-secondary btn-sm px-3 py-1 fs-12 fw-semibold shadow-sm change-plan-btn">
                   Change Plan
                 </Link>
 
               </div>
-              <h3 className="fw-bold text-dark mb-1">{selectedPlan.plan_name}</h3>
+
+              <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <h3 className="fw-bold text-dark mb-1">{selectedPlan.plan_name}</h3>
+
+                <span className="badge rounded-pill bg-white text-primary border border-primary px-3 py-2 fw-semibold text-uppercase">
+                  {cycleMeta.label}
+                </span>
+
+              </div>
+
               {selectedPlan.description && String(selectedPlan.description).trim() && (
                 <p className="text-muted fs-14 mb-0">{String(selectedPlan.description).trim()}</p>
               )}

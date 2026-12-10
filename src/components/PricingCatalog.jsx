@@ -4,11 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Check,
-  Users,
-  HardDrive,
-  MessageSquare,
-  ShieldCheck,
-  ArrowRight,
+  Crown,
   Loader2,
   AlertCircle,
   RefreshCw,
@@ -16,6 +12,25 @@ import {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import saasApi from '@/lib/api';
+
+const ENTERPRISE_FEATURES = [
+  'Custom student capacity',
+  'Customized cloud storage',
+  'Free School Website + Admin Panel',
+  'Tailored subscription plans',
+  'Institution-specific solutions',
+  'Scalable infrastructure',
+  'Additional storage options',
+  'Communication add-ons',
+  'Custom requirement planning',
+  'Personalized consultation',
+];
+
+const formatCycleLabel = (raw) => {
+  const clean = String(raw || '').trim();
+  if (!clean) return '';
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
+};
 
 export default function PricingCatalog() {
   const router = useRouter();
@@ -34,8 +49,8 @@ export default function PricingCatalog() {
     } catch (err) {
       setError(
         err?.response?.data?.message ||
-          err?.message ||
-          'Unable to load subscription plans from the server.'
+        err?.message ||
+        'Unable to load subscription plans from the server.'
       );
       setPlans([]);
     } finally {
@@ -107,11 +122,22 @@ export default function PricingCatalog() {
     router.push(`/register?${params.toString()}`);
   };
 
+  const hasEnterprisePlan = useMemo(
+    () =>
+      visiblePlans.some(
+        (p) => String(p.plan_name || '').trim().toLowerCase() === 'enterprise'
+      ),
+    [visiblePlans]
+  );
+
+  const totalCardCount = visiblePlans.length + (hasEnterprisePlan ? 0 : 1);
+  const contactUrl = (process.env.NEXT_PUBLIC_CONTACT_URL || 'https://growvidya.in/contact').trim();
+
   return (
     <>
       <Header />
       <main className="flex-grow-1 py-4 py-md-5">
-        <div className="container" style={{ maxWidth: '1240px' }}>
+        <div className="container-fluid px-3 px-md-4 mx-auto" style={{ maxWidth: '1420px' }}>
           {/* Page Heading */}
           <div className="text-center mb-4">
             <h2 className="fw-bold text-dark mb-2">Choose Your Institutional Plan</h2>
@@ -131,9 +157,8 @@ export default function PricingCatalog() {
                       key={cyc.cycle}
                       type="button"
                       onClick={() => setActiveCycle(cyc.cycle)}
-                      className={`btn rounded-pill px-4 py-2 fs-14 fw-semibold ${
-                        isActive ? 'btn-billing-cycle-active text-white shadow-sm' : 'btn-white text-secondary'
-                      }`}
+                      className={`btn rounded-pill px-4 py-2 fs-14 fw-semibold ${isActive ? 'btn-billing-cycle-active text-white shadow-sm' : 'btn-white text-secondary'
+                        }`}
                     >
                       {cyc.label}
                     </button>
@@ -181,9 +206,12 @@ export default function PricingCatalog() {
             </div>
           )}
 
-          {/* Dynamic Pricing Cards */}
+          {/* Dynamic Pricing Cards + Enterprise Card */}
           {!loading && !error && visiblePlans.length > 0 && (
-            <div className="row g-4 justify-content-center">
+            <div
+              className="pricing-cards-grid"
+              style={{ '--pricing-cols': Math.min(5, Math.max(1, totalCardCount)) }}
+            >
               {visiblePlans.map((plan) => {
                 const isPopular = Number(plan.is_popular) === 1;
                 const priceNum = parseFloat(plan.price || 0);
@@ -206,154 +234,154 @@ export default function PricingCatalog() {
                   priceNum <= 0;
                 const maxStudents = Number(plan.max_students) || 0;
                 const cycleMeta = plan.cycle_meta || {};
-                const cycleSuffix =
+                const rawCycleSuffix =
                   cycleMeta.shortLabel || cycleMeta.short_label || cycleMeta.label || plan.billing_cycle || '';
+                const cycleSuffix = formatCycleLabel(rawCycleSuffix);
                 const descriptionText = plan.description ? String(plan.description).trim() : '';
                 const planItems = Array.isArray(plan.items) ? plan.items : [];
+                const formattedPrice =
+                  priceNum <= 0
+                    ? '0.00'
+                    : priceNum.toLocaleString('en-IN', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    });
 
                 return (
-                  <div key={plan.id} className="col-12 col-md-6 col-lg-4 d-flex">
-                    <div
-                      className={`card w-100 rounded-4 bg-white d-flex flex-column position-relative ${
-                        isPopular
-                          ? 'border border-2 border-primary shadow'
-                          : 'border shadow-sm'
-                      }`}
-                    >
-                      {isPopular && (
-                        <div className="position-absolute top-0 end-0 mt-3 me-3">
-                          <span className="badge rounded-pill bg-primary text-white px-3 py-1 fs-11 fw-semibold">
-                            Most Popular
+                  <div
+                    key={plan.id}
+                    className={`pricing-card ${isPopular ? 'pricing-card--popular' : ''}`}
+                  >
+                    {isPopular && (
+                      <div className="pricing-popular-badge">
+                        <Crown size={13} fill="currentColor" strokeWidth={2} />
+                        <span>Most Popular</span>
+                      </div>
+                    )}
+
+                    {/* Plan Title & Description */}
+                    <h4 className="pricing-card-title">{plan.plan_name}</h4>
+                    <p className="pricing-card-desc">
+                      {descriptionText || '\u00A0'}
+                    </p>
+
+                    {/* Price Section */}
+                    <div className="pricing-card-price-slot">
+                      {hasOriginalDiscount && (
+                        <div className="d-flex align-items-center justify-content-center gap-2 mb-1">
+                          <span className="fs-12 text-muted text-decoration-line-through fw-semibold">
+                            ₹{origPriceNum.toLocaleString('en-IN')}
                           </span>
+                          {discountPercent > 0 && (
+                            <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0 fs-10 fw-bold">
+                              {discountPercent}% OFF
+                            </span>
+                          )}
                         </div>
                       )}
 
-                      <div className="card-body p-4 d-flex flex-column">
-                        {/* Plan Title & Optional DB Description */}
-                        <div className="mb-3 pe-5">
-                          <h4 className="fw-bold text-dark mb-1">{plan.plan_name}</h4>
-                          {descriptionText && (
-                            <p className="text-muted fs-13 mb-0">{descriptionText}</p>
-                          )}
-                        </div>
-
-                        {/* Price Section */}
-                        <div className="pb-3 mb-3 border-bottom">
-                          {hasOriginalDiscount && (
-                            <div className="d-flex align-items-center gap-2 mb-1">
-                              <span className="fs-14 text-muted text-decoration-line-through fw-semibold">
-                                ₹{origPriceNum.toLocaleString('en-IN')}
-                              </span>
-                              {discountPercent > 0 && (
-                                <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1 fs-11 fw-bold">
-                                  {discountPercent}% OFF
-                                </span>
-                              )}
-                            </div>
-                          )}
-
-                          <div className="d-flex align-items-baseline gap-1">
-                            <span className="display-6 fw-bold text-dark">
-                              {priceNum <= 0
-                                ? '₹0'
-                                : `₹${priceNum.toLocaleString('en-IN')}`}
-                            </span>
-                            {priceNum > 0 && cycleSuffix && (
-                              <span className="text-muted fs-14 fw-medium">/ {cycleSuffix}</span>
-                            )}
-                          </div>
-
-                          {trialDays > 0 && (
-                            <div className="mt-2">
-                              <span className="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fs-11 fw-semibold d-inline-flex align-items-center gap-1">
-                                <ShieldCheck size={13} />
-                                <span>Includes {trialDays}-Day Free Trial</span>
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Capacities & Included Modules from DB */}
-                        <ul className="list-unstyled fs-14 mb-4 d-flex flex-column gap-2 flex-grow-1">
-                          <li className="d-flex align-items-center gap-2 text-dark">
-                            <Users size={16} className="text-primary flex-shrink-0" />
-                            <span>
-                              <strong>
-                                {maxStudents > 0
-                                  ? `Up to ${maxStudents.toLocaleString('en-IN')}`
-                                  : 'Unlimited'}
-                              </strong>{' '}
-                              Students
-                            </span>
-                          </li>
-
-                          {includedStorageGb > 0 && (
-                            <li className="d-flex align-items-center gap-2 text-dark">
-                              <HardDrive size={16} className="text-primary flex-shrink-0" />
-                              <span>
-                                <strong>{includedStorageGb} GB</strong> Cloud Storage
-                              </span>
-                            </li>
-                          )}
-
-                          {includedSmsCredits > 0 && (
-                            <li className="d-flex align-items-center gap-2 text-dark">
-                              <MessageSquare size={16} className="text-primary flex-shrink-0" />
-                              <span>
-                                <strong>{includedSmsCredits.toLocaleString('en-IN')}</strong> SMS Credits Included
-                              </span>
-                            </li>
-                          )}
-
-                          {planItems.map((item) => (
-                            <li
-                              key={item.id || item.item_code}
-                              className="d-flex align-items-start gap-2 text-dark"
-                            >
-                              <Check
-                                size={16}
-                                className="text-success flex-shrink-0 mt-1"
-                              />
-                              <div>
-                                <span>{item.item_name}</span>
-                                {item.description && String(item.description).trim() && (
-                                  <div className="text-muted fs-12">
-                                    {String(item.description).trim()}
-                                  </div>
-                                )}
-                              </div>
-                            </li>
-                          ))}
-                        </ul>
-
-                        {/* Action Button: Show ONLY Free Trial button when free_trial_days > 0, else Paid button */}
-                        <div className="mt-auto pt-2">
-                          <button
-                            type="button"
-                            onClick={() => handleSelectPlan(plan)}
-                            className={`btn w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 ${
-                              hasFreeTrial
-                                ? 'btn-success shadow-sm'
-                                : isPopular
-                                ? 'btn-primary shadow-sm'
-                                : 'btn-outline-primary'
-                            }`}
-                          >
-                            <span>
-                              {hasFreeTrial
-                                ? trialDays > 0
-                                  ? `Start ${trialDays}-Day Free Trial`
-                                  : 'Start Free Trial'
-                                : `Select ${plan.plan_name}`}
-                            </span>
-                            <ArrowRight size={16} />
-                          </button>
-                        </div>
+                      <div className="d-flex align-items-baseline justify-content-center flex-wrap">
+                        <span className="pricing-card-currency">₹</span>
+                        <span className="pricing-card-amount">{formattedPrice}</span>
+                        {priceNum > 0 && cycleSuffix && (
+                          <span className="pricing-card-cycle">/ {cycleSuffix}</span>
+                        )}
                       </div>
                     </div>
+
+                    {/* Action Button */}
+                    <button
+                      type="button"
+                      onClick={() => handleSelectPlan(plan)}
+                      className="pricing-cta-btn"
+                    >
+                      {hasFreeTrial
+                        ? trialDays > 0
+                          ? `Start ${trialDays} Days Free Trial`
+                          : 'Start Free Trial'
+                        : `Select ${plan.plan_name}`}
+                    </button>
+
+                    <hr className="pricing-card-divider" />
+
+                    {/* Capacities & Included Modules from DB */}
+                    <ul className="pricing-feature-list">
+
+                      {includedSmsCredits > 0 && (
+                        <li className="pricing-feature-item">
+                          <span className="pricing-check-icon" aria-hidden="true">
+                            <Check size={11} strokeWidth={3} />
+                          </span>
+                          <span>{includedSmsCredits.toLocaleString('en-IN')} SMS credits included</span>
+                        </li>
+                      )}
+
+                      {planItems.map((item) => (
+                        <li
+                          key={item.id || item.item_code}
+                          className="pricing-feature-item"
+                        >
+                          <span className="pricing-check-icon" aria-hidden="true">
+                            <Check size={11} strokeWidth={3} />
+                          </span>
+                          <div>
+                            <span>{item.item_name}</span>
+                            {item.description && String(item.description).trim() && (
+                              <div className="text-muted fs-12">
+                                {String(item.description).trim()}
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 );
               })}
+
+              {/* Enterprise Card */}
+              {!hasEnterprisePlan && (
+                <div className="pricing-card">
+                  <h4 className="pricing-card-title">Enterprise</h4>
+                  <p className="pricing-card-desc">More Flexibility — More Possibilities</p>
+
+                  <div className="pricing-card-price-slot">
+                    <span className="pricing-enterprise-icon" aria-hidden="true">
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.9"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        <line x1="17.5" y1="3.5" x2="17.5" y2="8.5" />
+                        <line x1="15" y1="6" x2="20" y2="6" />
+                      </svg>
+                    </span>
+                  </div>
+
+                  <a href={contactUrl} target="_blank" rel="noopener noreferrer" className="pricing-cta-btn" >
+                    Contact Us
+                  </a>
+
+                  <hr className="pricing-card-divider" />
+
+                  <ul className="pricing-feature-list">
+                    {ENTERPRISE_FEATURES.map((feature) => (
+                      <li key={feature} className="pricing-feature-item">
+                        <span className="pricing-check-icon" aria-hidden="true">
+                          <Check size={11} strokeWidth={3} />
+                        </span>
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
         </div>
