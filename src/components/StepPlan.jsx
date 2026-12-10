@@ -904,7 +904,7 @@ export default function StepPlan({
                                     key={cyc.cycle}
                                     type="button"
                                     onClick={() => setBillingCycle && setBillingCycle(cyc.cycle)}
-                                    className={`btn btn-sm rounded-pill px-3 py-1 fs-12 fw-semibold ${isActive ? 'btn-primary text-white' : 'btn-white text-secondary'
+                                    className={`btn btn-sm rounded-pill px-3 py-1 fs-12 fw-semibold ${isActive ? 'btn-billing-cycle-active text-white' : 'btn-white text-secondary'
                                       }`}
                                   >
                                     {cyc.label}

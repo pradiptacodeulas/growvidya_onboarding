@@ -120,6 +120,31 @@ body {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
+/* Billing cycle toggle active button (Monthly / Annual) */
+.btn-billing-cycle-active {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: #f97316;
+  --bs-btn-border-color: #f97316;
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: #ea580c;
+  --bs-btn-hover-border-color: #ea580c;
+  --bs-btn-focus-shadow-rgb: 249, 115, 22;
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: #ea580c;
+  --bs-btn-active-border-color: #ea580c;
+  background-color: #f97316;
+  border-color: #f97316;
+  color: #ffffff;
+}
+
+.btn-billing-cycle-active:hover,
+.btn-billing-cycle-active:focus-visible,
+.btn-billing-cycle-active:active {
+  background-color: #ea580c;
+  border-color: #ea580c;
+  color: #ffffff;
+}
+
 /* Precision font-size utility classes used across onboarding & receipts */
 .fs-10 { font-size: 10px !important; }
 .fs-11 { font-size: 11px !important; }

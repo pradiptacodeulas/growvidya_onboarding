@@ -132,7 +132,7 @@ export default function PricingCatalog() {
                       type="button"
                       onClick={() => setActiveCycle(cyc.cycle)}
                       className={`btn rounded-pill px-4 py-2 fs-14 fw-semibold ${
-                        isActive ? 'btn-primary text-white shadow-sm' : 'btn-white text-secondary'
+                        isActive ? 'btn-billing-cycle-active text-white shadow-sm' : 'btn-white text-secondary'
                       }`}
                     >
                       {cyc.label}
