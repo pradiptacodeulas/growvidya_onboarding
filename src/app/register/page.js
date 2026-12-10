@@ -240,7 +240,9 @@ function RegisterContent() {
 
       if (catalogRes?.data) {
         const activeNotifications = Array.isArray(catalogRes.data.notification_records)
-          ? catalogRes.data.notification_records.filter((n) => Number(n.status) === 1)
+          ? catalogRes.data.notification_records.filter(
+              (n) => Number(n.status) === 1 && String(n.channel || n.type || '').toLowerCase() === 'sms'
+            )
           : [];
         const activeIds = new Set(activeNotifications.map((n) => Number(n.id)));
 

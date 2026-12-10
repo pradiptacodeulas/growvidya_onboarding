@@ -7,7 +7,6 @@ import {
   Users,
   HardDrive,
   MessageSquare,
-  BellRing,
   ShieldCheck,
   ArrowRight,
   Loader2,
@@ -201,7 +200,6 @@ export default function PricingCatalog() {
                 const trialDays = Math.max(0, parseInt(plan.free_trial_days, 10) || 0);
                 const includedStorageGb = Math.max(0, parseInt(plan.included_storage_gb, 10) || 0);
                 const includedSmsCredits = Math.max(0, parseInt(plan.included_sms_credits, 10) || 0);
-                const includedPushCredits = Math.max(0, parseInt(plan.included_push_credits, 10) || 0);
                 const hasFreeTrial =
                   trialDays > 0 ||
                   String(plan.billing_cycle || '').trim().toLowerCase() === 'trial' ||
@@ -303,15 +301,6 @@ export default function PricingCatalog() {
                               <MessageSquare size={16} className="text-primary flex-shrink-0" />
                               <span>
                                 <strong>{includedSmsCredits.toLocaleString('en-IN')}</strong> SMS Credits Included
-                              </span>
-                            </li>
-                          )}
-
-                          {includedPushCredits > 0 && (
-                            <li className="d-flex align-items-center gap-2 text-dark">
-                              <BellRing size={16} className="text-primary flex-shrink-0" />
-                              <span>
-                                <strong>{includedPushCredits.toLocaleString('en-IN')}</strong> Push Notification Credits
                               </span>
                             </li>
                           )}

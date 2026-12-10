@@ -67,7 +67,10 @@ export default function StepReview({
   const attendanceMachines = catalog?.attendance_machines || [];
   const rfidCards = catalog?.rfid_cards || [];
   const notificationRecords = useMemo(
-    () => (catalog?.notification_records || []).filter((n) => Number(n.status) === 1),
+    () =>
+      (catalog?.notification_records || []).filter(
+        (n) => Number(n.status) === 1 && String(n.channel || n.type || '').toLowerCase() === 'sms'
+      ),
     [catalog?.notification_records]
   );
 

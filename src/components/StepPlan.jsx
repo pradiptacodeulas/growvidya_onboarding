@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   ArrowRight,
   MessageSquare,
-  BellRing,
   Sparkles,
   HardDrive,
   Cpu,
@@ -186,7 +185,6 @@ export default function StepPlan({
   const trialDays = Math.max(0, parseInt(selectedPlan.free_trial_days, 10) || 0);
   const includedStorageGb = Math.max(0, parseInt(selectedPlan.included_storage_gb, 10) || 0);
   const includedSmsCredits = Math.max(0, parseInt(selectedPlan.included_sms_credits, 10) || 0);
-  const includedPushCredits = Math.max(0, parseInt(selectedPlan.included_push_credits, 10) || 0);
   const basePrice = parseFloat(selectedPlan.price || 0);
   const isPureTrialPlan =
     String(selectedPlan.billing_cycle || '').toLowerCase() === 'trial' || basePrice <= 0;
@@ -212,7 +210,10 @@ export default function StepPlan({
   const attendanceMachines = catalog.attendance_machines || [];
   const rfidCards = catalog.rfid_cards || [];
   const notificationRecords = useMemo(
-    () => (catalog.notification_records || []).filter((n) => Number(n.status) === 1),
+    () =>
+      (catalog.notification_records || []).filter(
+        (n) => Number(n.status) === 1 && String(n.channel || n.type || '').toLowerCase() === 'sms'
+      ),
     [catalog.notification_records]
   );
 
@@ -650,21 +651,15 @@ export default function StepPlan({
     }
   };
 
-  // Extract SMS & Push items if listed on plan items
+  // Extract SMS item if listed on plan items
   const smsItem = (selectedPlan.items || []).find(
     (it) =>
       (it.item_code && it.item_code.toUpperCase().includes('SMS')) ||
       (it.item_name && it.item_name.toLowerCase().includes('sms'))
   );
 
-  const pushItem = (selectedPlan.items || []).find(
-    (it) =>
-      it.item_code === 'PUSH_NOTIF' ||
-      (it.item_name && it.item_name.toLowerCase().includes('push'))
-  );
-
   const planItems = (selectedPlan.items || []).filter(
-    (it) => it !== smsItem && it !== pushItem
+    (it) => it !== smsItem
   );
 
   return (
@@ -788,22 +783,6 @@ export default function StepPlan({
                     {includedSmsCredits > 0
                       ? `${includedSmsCredits.toLocaleString('en-IN')} Included`
                       : smsItem.item_name}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {(includedPushCredits > 0 || pushItem) && (
-              <div className="col-sm-6 col-lg-3">
-                <div className="p-3 bg-light rounded-3 border h-100">
-                  <div className="d-flex align-items-center gap-2 mb-1">
-                    <BellRing size={18} className="text-warning" />
-                    <span className="fs-12 text-muted fw-semibold">Push Credits</span>
-                  </div>
-                  <div className="fs-16 fw-bold text-dark">
-                    {includedPushCredits > 0
-                      ? `${includedPushCredits.toLocaleString('en-IN')} Included`
-                      : pushItem.item_name}
                   </div>
                 </div>
               </div>
@@ -1290,7 +1269,7 @@ export default function StepPlan({
               </div>
             )}
 
-            {/* 4. PREPAID SMS & PUSH NOTIFICATION CREDITS */}
+            {/* 4. PREPAID SMS CREDITS */}
             {notificationRecords.length != 0 && (
               <div className="border rounded-3 p-3 p-md-4 bg-light-subtle">
                 <div
@@ -1303,12 +1282,12 @@ export default function StepPlan({
                       className="rounded-3 bg-info-subtle text-info d-flex align-items-center justify-content-center"
                       style={{ width: '40px', height: '40px' }}
                     >
-                      <BellRing size={20} />
+                      <MessageSquare size={20} />
                     </div>
                     <div>
-                      <h5 className="fw-bold text-dark mb-0 fs-16">Prepaid SMS &amp; Push Notification Credits</h5>
+                      <h5 className="fw-bold text-dark mb-0 fs-16">Prepaid SMS Credits</h5>
                       <p className="text-muted fs-13 mb-0">
-                        Metered communication credits added directly to your school wallet (credits never expire)
+                        Metered SMS credits added directly to your school wallet (credits never expire)
                       </p>
                     </div>
                   </div>
